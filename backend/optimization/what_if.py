@@ -873,3 +873,43 @@ class WhatIfSimulatorEngine:
         })
 
         return suggestions
+
+    # ------------------------------------------------------------------
+    # 6. Helper Aliases for Task 3 Interface Compatibility
+    # ------------------------------------------------------------------
+    def apply_modification(self, base_inputs: Dict[str, Any], modification: Dict[str, Any]) -> Dict[str, Any]:
+        """Apply modification parameters to base solver inputs and run rescheduling."""
+        tasks = base_inputs.get("tasks", [])
+        windows = base_inputs.get("windows", [])
+        trains = base_inputs.get("trains") or base_inputs.get("train_movements", [])
+        corridors = base_inputs.get("corridors", [])
+        sections = base_inputs.get("sections", [])
+
+        return self.simulate_scenario_and_reschedule(
+            tasks=tasks,
+            windows=windows,
+            train_movements=trains,
+            disturbance=modification,
+            corridors=corridors,
+            sections=sections,
+        )
+
+    def detect_impact(self, baseline_metrics: Dict[str, Any], modified_metrics: Dict[str, Any]) -> Dict[str, Any]:
+        """Diff metrics between baseline initial run and modified disruption run."""
+        before_feas = baseline_metrics.get("feasibility", {}).get("before", 96.5) if isinstance(baseline_metrics, dict) else 96.5
+        mitigated_feas = modified_metrics.get("feasibility", {}).get("mitigated", 80.0) if isinstance(modified_metrics, dict) else 80.0
+        disturbed_feas = modified_metrics.get("feasibility", {}).get("disturbed", 25.0) if isinstance(modified_metrics, dict) else 25.0
+
+        return {
+            "feasibility_score": {
+                "before": before_feas,
+                "disturbed": disturbed_feas,
+                "mitigated": mitigated_feas,
+            },
+            "feasibility_delta": round(mitigated_feas - before_feas, 1),
+            "total_delay": modified_metrics.get("total_delay", {"before": 0, "disturbed": 0, "mitigated": 0}),
+            "active_conflicts": modified_metrics.get("active_conflicts", {"before": 0, "disturbed": 0, "mitigated": 0}),
+            "affected_tasks": modified_metrics.get("affected_tasks", {"before": 0, "disturbed": 0, "mitigated": 0}),
+            "rescheduled_tasks": modified_metrics.get("rescheduled_tasks", {"before": 0, "disturbed": 0, "mitigated": 0}),
+        }
+

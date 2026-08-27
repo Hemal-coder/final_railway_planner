@@ -98,9 +98,18 @@ class ImportResult(BaseModel):
     imported_ids: list[str] = []
 
 class ScenarioCreate(BaseModel):
-    name: str
+    name: str = "What-If Scenario"
     base_planning_run_id: Optional[str] = None
     modifications: list[dict] = []
+    disturbance_type: Optional[str] = "weather"
+    target_entity_type: Optional[str] = "corridor"
+    target_entity_id: Optional[str] = "COR-MAIN-01"
+    start_time: Optional[str] = "14:00"
+    end_time: Optional[str] = "17:00"
+    impact_minutes: Optional[int] = 30
+    severity: Optional[str] = "high"
+    description: Optional[str] = None
+    natural_language_query: Optional[str] = None
 
 class WhatIfModification(BaseModel):
     type: str
